@@ -1,0 +1,391 @@
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="brand">
+        <div class="brand__icon">🌿</div>
+        <div class="brand__name">Eco<span>Pulse</span></div>
+      </div>
+      <div class="role-badge">● UTILISATEUR</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-section">Navigation</div>
+      <div class="nav-item" [class.active]="activeView === 'home'" (click)="setView('home')">
+        <div class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" [attr.stroke]="activeView==='home' ? '#5ddba0' : 'rgba(255,255,255,0.5)'" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <span>Accueil</span>
+      </div>
+      <div class="nav-item" [class.active]="activeView === 'history'" (click)="setView('history')">
+        <div class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" [attr.stroke]="activeView==='history' ? '#5ddba0' : 'rgba(255,255,255,0.5)'" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <span>Historique</span>
+        <div class="nav-count" *ngIf="historyTotal > 0">{{ historyTotal }}</div>
+      </div>
+      <div class="nav-section">Compte</div>
+      <div class="nav-item" [class.active]="activeView === 'profile'" (click)="setView('profile')">
+        <div class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" [attr.stroke]="activeView==='profile' ? '#5ddba0' : 'rgba(255,255,255,0.5)'" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <span>Profil</span>
+      </div>
+    </nav>
+    <div class="sb-footer">
+      <div class="av">{{ getInitials(currentUser.name || '') }}</div>
+      <div style="flex:1;min-width:0;overflow:hidden">
+        <div class="user-name">{{ currentUser.name }}</div>
+        <div class="user-role">{{ currentUser.companyName || currentUser.emailContact }}</div>
+      </div>
+      <button class="logout-btn" (click)="logout()" title="Déconnexion">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <div class="alert error" *ngIf="error">⚠️ {{ error }}</div>
+    <div class="alert success" *ngIf="success">✅ {{ success }}</div>
+
+    <!-- VUE ACCUEIL -->
+    <ng-container *ngIf="activeView === 'home'">
+      <div class="disclaimer-banner">
+        <div class="disclaimer-banner__icon">⚠️</div>
+        <div><strong>Données approximatives </strong> Les valeurs calculées sont basées sur des facteurs d'émission moyens (ADEME 2024, CORSIA OACI, GHG Protocol). Elles sont des estimations.</div>
+      </div>
+      <section class="hero">
+        <div class="hero-text">
+          <h1>Calculateur d'empreinte carbone</h1>
+          <p>Estimez les émissions GES de votre flotte selon le protocole GHG (Scope 1, 2 &amp; 3).</p>
+          <div class="hero-sectors-list">
+            <span class="sector-pill">✈️ Aéronautique</span>
+            <span class="sector-pill">🚚 Transport</span>
+            <span class="sector-pill">🏥 Santé</span>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat-card"><div class="hero-stat-card__val">{{ sectors.length }}</div><div class="hero-stat-card__label">Secteurs</div></div>
+          <div class="hero-stat-card"><div class="hero-stat-card__val">{{ totalCalcs }}</div><div class="hero-stat-card__label">Calculs</div></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-header">
+          <h2>Choisissez un secteur</h2>
+          <p>Sélectionnez le secteur d'activité pour accéder au formulaire de calcul.</p>
+        </div>
+        <div class="sector-grid" *ngIf="!sectorsLoading; else sectorSkel">
+          <div class="sector-card" *ngFor="let s of sectors; trackBy: trackById" (click)="openSectorCalculator(s)" [style.--sector-color]="s.color || '#f4f7f5'">
+            <div class="sector-card__body">
+              <div class="sector-card__icon-wrap" [style.background]="s.color"><span class="sector-icon">{{ s.icon }}</span></div>
+              <div class="sector-card__name">{{ s.name }}</div>
+              <div class="sector-card__desc">{{ s.description | slice:0:80 }}…</div>
+              <div class="sector-card__scopes"><span *ngFor="let sc of s.scopes" class="scope-pill scope-pill--{{ sc.scopeNumber }}">{{ sc.label }}</span></div>
+            </div>
+            <div class="sector-card__footer"><span>Calculer</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+          </div>
+        </div>
+        <ng-template #sectorSkel>
+          <div class="sector-grid">
+            <div *ngFor="let i of [1,2,3]" style="height:220px;background:#f0f4f2;border-radius:18px;opacity:.5"></div>
+          </div>
+        </ng-template>
+      </section>
+      <section class="section">
+        <div class="section-header">
+          <h2>Derniers calculs</h2>
+          <button class="btn btn--ghost btn--sm" (click)="setView('history')" *ngIf="historyTotal > 0">Voir tout ({{ historyTotal }}) →</button>
+        </div>
+        <!-- =========================
+     FILTRES HISTORIQUE
+========================= -->
+<div class="history-filters">
+
+  <div class="history-filters__header">
+    <h3>Filtrer par date</h3>
+    <p>Affichez les calculs selon une période spécifique</p>
+  </div>
+
+  <div class="history-filters__content">
+
+    <!-- Date début -->
+    <div class="filter-group">
+      <label for="dateFrom">📅 Date début</label>
+
+      <input
+        id="dateFrom"
+        type="date"
+        class="filter-input"
+        [(ngModel)]="historyDateFrom"
+        (change)="applyDateFilter()"
+      >
+    </div>
+
+    <!-- Date fin -->
+    <div class="filter-group">
+      <label for="dateTo">📅 Date fin</label>
+
+      <input
+        id="dateTo"
+        type="date"
+        class="filter-input"
+        [(ngModel)]="historyDateTo"
+        (change)="applyDateFilter()"
+      >
+    </div>
+
+    <!-- Actions -->
+    <div class="filter-actions">
+
+      <button
+        class="btn btn--primary"
+        (click)="applyDateFilter()"
+      >
+        🔍 Filtrer
+      </button>
+
+      <button
+        class="btn btn--ghost"
+        (click)="historyDateFrom=''; historyDateTo=''; applyDateFilter()"
+      >
+        ♻️ Réinitialiser
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+        <div *ngIf="historyLoading" style="display:flex;gap:12px">
+          <div *ngFor="let i of [1,2,3]" style="height:140px;background:var(--border);border-radius:14px;flex:1;opacity:.5"></div>
+        </div>
+        <div class="recent-grid" *ngIf="!historyLoading && recentCalcs.length > 0">
+          <div class="recent-card" *ngFor="let h of recentCalcs">
+            <div class="recent-card__header"><span class="recent-card__sector">{{ h.sectorName }}</span><span class="recent-card__date">{{ h.calculatedAt | date:'dd/MM/yyyy HH:mm' }}</span></div>
+            <div class="recent-card__model">{{ h.equipmentName }}</div>
+            <div style="font-size:11px;color:var(--text-3);margin-bottom:10px">× {{ h.quantity }} unité(s)</div>
+            <div class="recent-card__scopes">
+              <div class="mini-scope mini-scope--1"><span>S1</span>{{ h.scope1 | number:'1.1-1' }}</div>
+              <div class="mini-scope mini-scope--2"><span>S2</span>{{ h.scope2 | number:'1.1-1' }}</div>
+              <div class="mini-scope mini-scope--3"><span>S3</span>{{ h.scope3 | number:'1.1-1' }}</div>
+            </div>
+            <div class="recent-card__total">Total : <strong>{{ h.total | number:'1.2-2' }} tCO₂e</strong></div>
+            <div class="zone-mini-badge" [class.zone-mini-badge--green]="getHistoryZone(h) === 'green'" [class.zone-mini-badge--yellow]="getHistoryZone(h) === 'yellow'" [class.zone-mini-badge--red]="getHistoryZone(h) === 'red'">{{ getHistoryZone(h) === 'green' ? '🟢 Sobre' : getHistoryZone(h) === 'yellow' ? '🟡 Standard' : '🔴 Critique' }}</div>
+          </div>
+        </div>
+        <div *ngIf="!historyLoading && recentCalcs.length === 0" class="empty-state">
+          <div class="empty-state__icon">📊</div>
+          <div class="empty-state__title">Aucun calcul effectué</div>
+          <div class="empty-state__desc">Sélectionnez un secteur ci-dessus pour démarrer.</div>
+        </div>
+      </section>
+    </ng-container>
+
+    <!-- VUE CALCULATEUR -->
+    <ng-container *ngIf="activeView === 'calculator' && hasCalcSector">
+      <div class="calc-topbar">
+        <button class="btn btn--ghost btn--sm" (click)="backToHome()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Retour</button>
+        <div class="calc-topbar__title"><span class="calc-topbar__icon">{{ calcSector.icon }}</span><div><div style="font-size:17px;font-weight:800">{{ calcSector.name }}</div><div style="font-size:11px;color:var(--text-3)">GHG Protocol · Scopes 1,2,3</div></div></div>
+        <div class="wizard-stepper">
+          <div class="wizard-step" [class.wizard-step--done]="calcStep > 1" [class.wizard-step--active]="calcStep === 1"><div class="wizard-step__dot">{{ calcStep > 1 ? '✓' : '1' }}</div><span>Modèle</span></div>
+          <div class="wizard-step__line"></div>
+          <div class="wizard-step" [class.wizard-step--done]="calcStep > 2" [class.wizard-step--active]="calcStep === 2"><div class="wizard-step__dot">{{ calcStep > 2 ? '✓' : '2' }}</div><span>Scopes</span></div>
+          <div class="wizard-step__line"></div>
+          <div class="wizard-step" [class.wizard-step--done]="calcStep > 3" [class.wizard-step--active]="calcStep === 3"><div class="wizard-step__dot">{{ calcStep > 3 ? '✓' : '3' }}</div><span>Données</span></div>
+          <div class="wizard-step__line"></div>
+          <div class="wizard-step" [class.wizard-step--active]="calcStep === 4"><div class="wizard-step__dot">4</div><span>Résultats</span></div>
+        </div>
+      </div>
+
+      <!-- Étape 1 : Sélection modèle -->
+      <div *ngIf="calcStep <= 1 || (calcStep >= 1 && !hasCalcEquipment)">
+        <div class="step-card">
+          <div class="step-card__header"><div class="step-num">1</div><div><div class="step-card__title">Sélection du modèle</div><div class="step-card__subtitle">Choisissez une catégorie puis le modèle à évaluer</div></div></div>
+          <div class="cat-tabs"><button *ngFor="let cat of getCategories()" class="cat-tab" [class.cat-tab--active]="selectedCategory === cat" (click)="selectCategory(cat)">{{ cat }}</button></div>
+          <div class="equipment-grid" *ngIf="selectedCategory">
+            <div class="equipment-card" *ngFor="let eq of getEquipmentsByCategory(selectedCategory)" [class.equipment-card--selected]="hasCalcEquipment && calcEquipment.id === eq.id" (click)="onEquipmentSelect(eq)">
+              <div class="eq-header"><div class="eq-header__left"><div class="eq-name">{{ eq.name }}</div><div class="eq-manuf">{{ eq.manufacturer }}</div><div class="eq-sub" *ngIf="eq.subcategory">{{ eq.subcategory }}</div></div><div class="eq-badge-selected" *ngIf="hasCalcEquipment && calcEquipment.id === eq.id">✓ Sélectionné</div></div>
+              <div class="eq-specs-grid"><div class="eq-spec" *ngFor="let sp of (eq.specs || []).slice(0,6)"><span class="eq-spec__icon">{{ sp.icon }}</span><span class="eq-spec__label">{{ sp.label }}</span><span class="eq-spec__value">{{ sp.value }}</span></div></div>
+              <div class="eq-approx-note" *ngIf="eq.approxNote"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>{{ eq.approxNote }}</div>
+              <button class="eq-select-btn" (click)="onEquipmentSelect(eq)">{{ hasCalcEquipment && calcEquipment.id === eq.id ? '✓ Sélectionné' : 'Sélectionner ce modèle' }}</button>
+            </div>
+          </div>
+          <div class="empty-state" *ngIf="!selectedCategory"><div class="empty-state__icon">{{ calcSector.icon }}</div><div class="empty-state__title">Choisissez une catégorie ci-dessus</div></div>
+        </div>
+        <div class="step-actions" *ngIf="hasCalcEquipment"><div class="selected-model-badge">✓ Modèle sélectionné : <strong>{{ calcEquipment.name }}</strong></div><button class="btn btn--primary" (click)="calcStep = 2">Continuer — Scopes &amp; quantité →</button></div>
+      </div>
+
+      <!-- Étape 2 : Scopes + Quantité -->
+      <div *ngIf="calcStep === 2 && hasCalcEquipment">
+        <div class="step-card">
+          <div class="step-card__header"><div class="step-num">2</div><div><div class="step-card__title">Scopes &amp; Quantité</div><div class="step-card__subtitle">Définissez les périmètres d'émission et le nombre d'unités</div></div></div>
+          <div class="model-summary"><div class="model-summary__icon">{{ calcSector.icon }}</div><div class="model-summary__text"><div style="font-weight:700">{{ calcEquipment.name }}</div><div style="font-size:12px;color:var(--text-3)">{{ calcEquipment.manufacturer }} · {{ calcEquipment.category }}</div></div><button class="btn btn--ghost btn--sm" (click)="calcStep = 1">Changer →</button></div>
+          <div style="margin-bottom:24px"><div style="font-size:13px;font-weight:700;margin-bottom:12px">Périmètres d'émission (GHG Protocol)</div><div class="scope-selector"><label class="scope-check" [class.scope-check--active]="isScopeSelected(i)" *ngFor="let sc of calcSector.scopes; let i = index"><input type="checkbox" [checked]="isScopeSelected(i)" (change)="toggleScope(i)"><div class="scope-check__dot scope-check__dot--{{i+1}}"></div><div class="scope-check__body"><div class="scope-check__label">{{ sc.label }}</div><div class="scope-check__title">{{ sc.title }}</div><div class="scope-check__formula"><code>{{ sc.formula }}</code><span class="scope-unit">{{ sc.unit }}</span></div></div></label></div></div>
+          <div><div style="font-size:13px;font-weight:700;margin-bottom:12px">Nombre d'unités ({{ calcSector.unitLabel || 'unité(s)' }})</div><div class="qty-row"><button class="qty-btn" (click)="changeQuantity(-10)">−10</button><button class="qty-btn" (click)="changeQuantity(-1)">−</button><div class="qty-display"><input type="number" [value]="calcQuantity" (change)="calcQuantity = +$any($event.target).value" min="1" max="9999"><div style="font-size:11px">{{ calcSector.unitLabel || 'unité(s)' }}</div></div><button class="qty-btn" (click)="changeQuantity(1)">+</button><button class="qty-btn" (click)="changeQuantity(10)">+10</button></div></div>
+        </div>
+        <div class="step-actions"><button class="btn btn--ghost" (click)="calcStep = 1">← Retour</button><button class="btn btn--primary" [disabled]="!anyScopeSelected()" (click)="calcStep = 3">Continuer — Saisir les données →</button></div>
+      </div>
+
+      <!-- Étape 3 : Paramètres -->
+      <div *ngIf="calcStep === 3 && hasCalcEquipment">
+        <div class="step-card">
+          <div class="step-card__header"><div class="step-num">3</div><div><div class="step-card__title">Données de calcul</div><div class="step-card__subtitle"><ng-container *ngIf="!hasCalcResults">Valeurs pré-remplies selon le modèle — ajustez selon vos données réelles</ng-container><ng-container *ngIf="hasCalcResults"><span style="color:#d97706">⚠️ Modification après calcul</span> — modifiez puis "Recalculer"</ng-container></div></div></div>
+          <div class="model-summary" style="margin-bottom:20px"><div class="model-summary__icon">{{ calcSector.icon }}</div><div class="model-summary__text"><div style="font-weight:700">{{ calcEquipment.name }} × {{ calcQuantity }}</div><div style="font-size:12px"><span *ngFor="let sc of calcSector.scopes; let i = index"><span *ngIf="isScopeSelected(i)" style="margin-right:8px;color:var(--brand)">{{ sc.label }}</span></span></div></div><button class="btn btn--ghost btn--sm" (click)="calcStep = 2">Modifier →</button></div>
+          <div class="data-disclaimer">ℹ️ <strong>Valeurs indicatives :</strong> données pré-remplies (ADEME 2024, ICAO). Modifiez-les pour plus de précision.</div>
+          <div class="params-grid"><div class="param-field" *ngFor="let v of getCalcVariables()" [class.param-field--warning]="isOutOfRange(v.key, calcInputs[v.key])"><div class="param-field__header"><label class="param-field__key"><code>{{ v.key }}</code></label><span class="param-field__warn" *ngIf="isOutOfRange(v.key, calcInputs[v.key])">⚠️ Hors plage</span></div><input type="number" class="param-input" [value]="calcInputs[v.key]" (change)="calcInputs[v.key] = +$any($event.target).value; calcResults = null" [min]="getRange(v.key)?.min" [max]="getRange(v.key)?.max" [step]="getRange(v.key)?.step || 'any'"><div class="param-field__hint">{{ v.description || v.desc }}</div></div></div>
+        </div>
+        <div class="step-actions"><button class="btn btn--ghost" (click)="calcStep = 2">← Étape précédente</button><button class="btn btn--primary btn--lg" (click)="calculate()" [disabled]="calcLoading || !anyScopeSelected()"><span *ngIf="!calcLoading"><ng-container *ngIf="!hasCalcResults">🌿 Calculer l'empreinte carbone</ng-container><ng-container *ngIf="hasCalcResults">🔄 Recalculer</ng-container></span><span *ngIf="calcLoading"><span class="spin-ring"></span> Calcul en cours…</span></button></div>
+      </div>
+
+      <!-- Étape 4 : Résultats + Analyse zones carbone -->
+      <div *ngIf="calcStep === 4 && hasCalcResults">
+        <div class="results-disclaimer"><div class="results-disclaimer__icon">⚠️</div><div><strong>Estimations indicatives</strong> basées sur ADEME 2024, CORSIA OACI. Ne constitue pas un Bilan Carbone® certifié.<span style="display:block;margin-top:4px;font-size:11px">Références : ADEME Base Carbone® v24 · CORSIA ICAO · GHG Protocol Corporate Standard</span></div></div>
+
+        <div class="results-header"><div class="results-header__left"><div class="results-header__icon">{{ calcSector.icon }}</div><div><div style="font-size:20px;font-weight:900;color:#fff">{{ calcSector.name }}</div><div style="font-size:13px;opacity:.8">{{ calcEquipment.name }} · {{ calcQuantity }} {{ calcSector.unitLabel || 'unité(s)' }}</div></div></div><div class="results-header__total"><div style="font-size:11px;font-weight:700;opacity:.75">Empreinte totale</div><div style="font-size:36px;font-weight:900">{{ resTotal | number:'1.2-2' }}</div><div style="font-size:13px">tCO₂e</div></div></div>
+
+        <!-- Scopes détaillés -->
+        <div class="results-scopes">
+          <div class="scope-result scope-result--1" *ngIf="isScopeSelected(0)"><div class="scope-result__header"><div class="scope-result__dot"></div><div><div class="scope-result__label">Scope 1</div><div class="scope-result__title">{{ calcSector.scopes[0]?.title }}</div></div></div><div class="scope-result__value">{{ resScope1 | number:'1.2-2' }}</div><div class="scope-result__unit">tCO₂e</div><div class="scope-result__formula"><code>{{ calcSector.scopes[0]?.formula }}</code></div></div>
+          <div class="scope-result scope-result--2" *ngIf="isScopeSelected(1)"><div class="scope-result__header"><div class="scope-result__dot"></div><div><div class="scope-result__label">Scope 2</div><div class="scope-result__title">{{ calcSector.scopes[1]?.title }}</div></div></div><div class="scope-result__value">{{ resScope2 | number:'1.2-2' }}</div><div class="scope-result__unit">tCO₂e</div><div class="scope-result__formula"><code>{{ calcSector.scopes[1]?.formula }}</code></div></div>
+          <div class="scope-result scope-result--3" *ngIf="isScopeSelected(2)"><div class="scope-result__header"><div class="scope-result__dot"></div><div><div class="scope-result__label">Scope 3</div><div class="scope-result__title">{{ calcSector.scopes[2]?.title }}</div></div></div><div class="scope-result__value">{{ resScope3 | number:'1.2-2' }}</div><div class="scope-result__unit">tCO₂e</div><div class="scope-result__formula"><code>{{ calcSector.scopes[2]?.formula }}</code></div></div>
+        </div>
+
+        <!-- Barre de répartition -->
+        <div class="results-summary"><div class="results-summary__header"><span style="font-weight:700">Somme des scopes sélectionnés :</span><span style="font-size:22px;font-weight:900;color:var(--brand)">{{ resTotal | number:'1.2-2' }} tCO₂e</span></div><div *ngIf="resTotal > 0"><div style="font-size:11px;font-weight:700;margin-bottom:8px">Répartition</div><div class="breakdown-bar"><div class="breakdown-bar__s1" [style.flex]="resFlex1" *ngIf="isScopeSelected(0)"></div><div class="breakdown-bar__s2" [style.flex]="resFlex2" *ngIf="isScopeSelected(1)"></div><div class="breakdown-bar__s3" [style.flex]="resFlex3" *ngIf="isScopeSelected(2)"></div></div><div class="breakdown-legend"><span *ngIf="isScopeSelected(0)"><i class="bdl-dot bdl-dot--1"></i>Scope 1 · {{ resPct1 | number:'1.0-0' }}% ({{ resScope1 | number:'1.2-2' }} tCO₂e)</span><span *ngIf="isScopeSelected(1)"><i class="bdl-dot bdl-dot--2"></i>Scope 2 · {{ resPct2 | number:'1.0-0' }}% ({{ resScope2 | number:'1.2-2' }} tCO₂e)</span><span *ngIf="isScopeSelected(2)"><i class="bdl-dot bdl-dot--3"></i>Scope 3 · {{ resPct3 | number:'1.0-0' }}% ({{ resScope3 | number:'1.2-2' }} tCO₂e)</span></div></div><div class="results-note">⚠️ Ces résultats concernent uniquement ce calcul. Les résultats de secteurs différents ne sont pas additionnables directement.</div></div>
+
+        <!-- Carte impact + trend -->
+        <div class="impact-card" *ngIf="showImpactCard">
+          <div class="impact-icon">🌳</div>
+          <div><strong>Équivalent carbone</strong><br>{{ getCarbonEquivalent().trees }} arbres∙an 🌲<br>ou {{ getCarbonEquivalent().cars | number }} km en voiture</div>
+          <div class="trend-badge" [class.up]="trendPercent > 0" [class.down]="trendPercent < 0">{{ trendPercent > 0 ? '▲ +' + trendPercent.toFixed(1) : trendPercent < 0 ? '▼ ' + Math.abs(trendPercent).toFixed(1) : '● stable' }}%</div>
+          <small>par rapport à votre dernier calcul sur ce modèle</small>
+        </div>
+
+        <!-- Analyse zones carbone améliorée -->
+        <div class="carbon-gauge-section" *ngIf="currentThreshold">
+          <div class="gauge-section-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> Analyse environnementale — Zones carbone GHG</div>
+
+          <!-- Jauges S1 / S2 / S3 -->
+          <ng-container *ngFor="let sc of currentThreshold.scopes; let i = index">
+            <div class="gauge-block" *ngIf="isScopeSelected(i)" [attr.aria-label]="getScopeAriaLabel(i)">
+              <div class="gb-head"><span class="gb-name">{{ sc.name }}</span><span class="gb-val">{{ [resScope1, resScope2, resScope3][i] | number:'1.2-2' }} tCO₂e</span></div>
+              <div class="gauge-track" aria-hidden="true">
+                <div class="gz-green" style="width: 33%"></div><div class="gz-yellow" style="width: 33%"></div><div class="gz-red" style="width: 34%"></div>
+                <div class="gauge-marker" [style.left.%]="getScopeNeedlePct(i)" [style.background]="getScopeColor(i)"></div>
+              </div>
+              <div class="gauge-legend"><span><span class="gl-dot gld-g"></span> Faible &lt; {{ sc.green | number:'1.0-1' }} t</span><span><span class="gl-dot gld-y"></span> Modéré</span><span><span class="gl-dot gld-r"></span> Élevé &gt; {{ sc.yellow | number:'1.0-1' }} t</span></div>
+            </div>
+          </ng-container>
+
+          <!-- Jauge totale -->
+          <div class="gauge-block">
+            <div class="gb-head"><span class="gb-name">Total global · {{ calcEquipment.name }}</span><span class="gb-val">{{ resTotal | number:'1.2-2' }} tCO₂e</span></div>
+            <div class="gauge-track" aria-hidden="true">
+              <div class="gz-green" style="width: 33%"></div><div class="gz-yellow" style="width: 33%"></div><div class="gz-red" style="width: 34%"></div>
+              <div class="gauge-marker" [style.left.%]="totalNeedlePct" [style.background]="getTotalColor()"></div>
+            </div>
+            <div class="gauge-legend"><span><span class="gl-dot gld-g"></span> Faible &lt; {{ currentThreshold.total.green | number:'1.0-0' }} t</span><span><span class="gl-dot gld-y"></span> Modéré</span><span><span class="gl-dot gld-r"></span> Élevé &gt; {{ currentThreshold.total.yellow | number:'1.0-0' }} t</span></div>
+          </div>
+
+          <!-- Verdict zone globale -->
+          <div class="zone-verdict" [class.zone-verdict--green]="totalZone === 'green'" [class.zone-verdict--yellow]="totalZone === 'yellow'" [class.zone-verdict--red]="totalZone === 'red'">
+            <div class="zone-verdict__icon">{{ getThresholdIcon(totalZone) }}</div>
+            <div class="zone-verdict__body"><div class="zone-verdict__label">{{ totalZone === 'green' ? 'ZONE VERTE — Émissions sobres' : totalZone === 'yellow' ? 'ZONE JAUNE — Émissions standard' : 'ZONE ROUGE — Émissions critiques' }}</div><div class="zone-verdict__value">{{ resTotal | number:'1.2-2' }} tCO₂e</div></div>
+          </div>
+
+          <!-- Tableau détaillé par scope -->
+          <div class="scope-zones-table"><div class="scope-zones-table__header">Détail par scope</div>
+            <div class="scope-zone-row" *ngFor="let sc of currentThreshold.scopes; let i = index"><div class="scope-zone-row__name"><span class="scope-num-dot scope-num-dot--{{ i+1 }}">S{{ i+1 }}</span>{{ sc.name }}</div><div class="scope-zone-row__thresholds"><span class="threshold-chip threshold-chip--green">🟢 &lt; {{ sc.green | number:'1.0-1' }} t</span><span class="threshold-chip threshold-chip--yellow">🟡 {{ sc.green | number:'1.0-1' }}–{{ sc.yellow | number:'1.0-1' }} t</span><span class="threshold-chip threshold-chip--red">🔴 &gt; {{ sc.yellow | number:'1.0-1' }} t</span></div><div class="scope-zone-row__result" *ngIf="isScopeSelected(i)" [class.result--green]="getScopeZone(i) === 'green'" [class.result--yellow]="getScopeZone(i) === 'yellow'" [class.result--red]="getScopeZone(i) === 'red'"><span>{{ getThresholdIcon(getScopeZone(i)) }} {{ getScopeZone(i) === 'green' ? 'Sobre' : getScopeZone(i) === 'yellow' ? 'Standard' : 'Critique' }}</span></div><div class="scope-zone-row__result result--na" *ngIf="!isScopeSelected(i)">— Non calculé</div></div>
+          </div>
+
+          <!-- Recommandations dynamiques -->
+          <div class="recommendation-card" [class.recommendation-card--green]="totalZone === 'green'" [class.recommendation-card--yellow]="totalZone === 'yellow'" [class.recommendation-card--red]="totalZone === 'red'">
+            <div class="recommendation-card__header"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Recommandations personnalisées</div>
+            <div class="recommendation-card__body">
+              <div class="action-item" *ngFor="let action of getDynamicActions()"><span class="action-priority" [class.high]="action.priority === 'high'">⚠️</span><span>{{ action.text }}</span></div>
+            </div>
+          </div>
+
+          <!-- Graphique simple -->
+          <canvas #scopeChartCanvas width="400" height="180" style="width:100%; height:auto; margin-top:20px; border-radius:12px; background:var(--white);"></canvas>
+        </div>
+
+        <div class="results-actions-bar"><div class="results-actions-bar__left"><button class="btn btn--ghost" (click)="goBackToModify()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Modifier</button><button class="btn btn--ghost" (click)="calcStep = 1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Changer de modèle</button></div><div class="results-actions-bar__right"><button class="btn btn--ghost" (click)="backToHome()">Nouveau calcul</button><button class="btn btn--primary" (click)="setView('history')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Historique ({{ historyTotal }})</button></div></div>
+      </div>
+    </ng-container>
+
+    <!-- VUE HISTORIQUE -->
+    <ng-container *ngIf="activeView === 'history'">
+      <div class="topbar"><h2 style="font-size:20px;font-weight:800">Historique des calculs</h2><button class="btn btn--danger btn--sm" *ngIf="history.length > 0" (click)="clearHistory()">🗑 Effacer tout</button></div>
+      <div class="disclaimer-banner"><div class="disclaimer-banner__icon">ℹ️</div><div><strong>Note méthodologique :</strong> Les résultats sont indépendants par calcul. Ne pas additionner des calculs de secteurs différents.</div></div>
+      <div class="card"><div class="card-header"><span class="card-title">{{ historyTotal }} calcul(s) enregistré(s)</span></div>
+        <div *ngIf="historyLoading" style="padding:48px;text-align:center"><span class="spin-ring"></span> Chargement…</div>
+        <ng-container *ngIf="!historyLoading">
+          <div *ngIf="history.length === 0" class="empty-state"><div class="empty-state__icon">📭</div><div class="empty-state__title">Aucun calcul enregistré</div><button class="btn btn--primary" (click)="setView('home')">Calculer maintenant</button></div>
+          <div *ngIf="history.length > 0" style="overflow-x:auto">
+            <table class="history-table">
+              <thead>
+                <tr><th>Date</th><th>Secteur</th><th>Modèle</th><th>Qté</th><th>Scope 1</th><th>Scope 2</th><th>Scope 3</th><th>Total</th><th>Zone</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let h of history; trackBy: trackById" (click)="showHistoryDetails(h)" [class.history-row--selected]="selectedHistory?.id === h.id">
+                  <td class="td-muted">{{ h.calculatedAt | date:'dd/MM/yy HH:mm' }}</td>
+                  <td><strong>{{ h.sectorName }}</strong></td>
+                  <td>{{ h.equipmentName }}</td>
+                  <td class="td-muted">{{ h.quantity }}</td>
+                  <td><span class="scope-badge scope-badge--1">{{ h.scope1 | number:'1.2-2' }}</span></td>
+                  <td><span class="scope-badge scope-badge--2">{{ h.scope2 | number:'1.2-2' }}</span></td>
+                  <td><span class="scope-badge scope-badge--3">{{ h.scope3 | number:'1.2-2' }}</span></td>
+                  <td class="td-total">{{ h.total | number:'1.2-2' }} tCO₂e</td>
+                  <td><span class="zone-table-badge" [class.zone-table-badge--green]="getHistoryZone(h) === 'green'" [class.zone-table-badge--yellow]="getHistoryZone(h) === 'yellow'" [class.zone-table-badge--red]="getHistoryZone(h) === 'red'">{{ getHistoryZone(h) === 'green' ? '🟢' : getHistoryZone(h) === 'yellow' ? '🟡' : '🔴' }} {{ getHistoryZone(h) === 'green' ? 'Sobre' : getHistoryZone(h) === 'yellow' ? 'Standard' : 'Critique' }}</span></td>
+                  <td><button class="btn btn--danger btn--sm" (click)="$event.stopPropagation(); deleteHistoryEntry(h.id)">🗑</button></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="history-stats-card" *ngIf="showHistoryStats && selectedHistory">
+              <div style="display:flex;justify-content:space-between;"><h3>Analyse — {{ selectedHistory.equipmentName }} <span style="font-size:12px;">{{ selectedHistory.calculatedAt | date:'dd/MM/yyyy HH:mm' }}</span></h3><button class="btn btn--ghost btn--sm" (click)="showHistoryStats = false">✕ Fermer</button></div>
+              <div class="results-scopes">
+                <div class="scope-result scope-result--1"><div class="scope-result__header"><div class="scope-result__dot"></div><div><div class="scope-result__label">Scope 1</div></div></div><div class="scope-result__value">{{ selectedHistory.scope1 | number:'1.2-2' }}</div><div class="scope-result__unit">tCO₂e</div></div>
+                <div class="scope-result scope-result--2"><div class="scope-result__header"><div class="scope-result__dot"></div><div><div class="scope-result__label">Scope 2</div></div></div><div class="scope-result__value">{{ selectedHistory.scope2 | number:'1.2-2' }}</div><div class="scope-result__unit">tCO₂e</div></div>
+                <div class="scope-result scope-result--3"><div class="scope-result__header"><div class="scope-result__dot"></div><div><div class="scope-result__label">Scope 3</div></div></div><div class="scope-result__value">{{ selectedHistory.scope3 | number:'1.2-2' }}</div><div class="scope-result__unit">tCO₂e</div></div>
+              </div>
+              <div class="results-summary"><div class="results-summary__header"><span>Total</span><span>{{ selectedHistory.total | number:'1.2-2' }} tCO₂e</span></div></div>
+              <div class="carbon-gauge-section" *ngIf="getHistoryThreshold(selectedHistory) as thr">
+                <div class="gauge-section-title">Analyse zones carbone</div>
+                <ng-container *ngFor="let sc of thr.scopes; let i = index">
+                  <div class="gauge-block">
+                    <div class="gb-head"><span>{{ sc.name }}</span><span>{{ getScopeValue(selectedHistory, i) | number:'1.2-2' }} tCO₂e</span></div>
+                    <div class="gauge-track"><div class="gz-green" style="width:33%"></div><div class="gz-yellow" style="width:33%"></div><div class="gz-red" style="width:34%"></div><div class="gauge-marker" [style.left.%]="getHistoryNeedlePct(selectedHistory, i)" [style.background]="getHistoryScopeColor(selectedHistory, i)"></div></div>
+                    <div class="gauge-legend"><span><span class="gl-dot gld-g"></span> &lt; {{ sc.green }} t</span><span><span class="gl-dot gld-y"></span> {{ sc.green }}–{{ sc.yellow }} t</span><span><span class="gl-dot gld-r"></span> &gt; {{ sc.yellow }} t</span></div>
+                  </div>
+                </ng-container>
+                <div class="gauge-block">
+                  <div class="gb-head"><span>Total global</span><span>{{ selectedHistory.total | number:'1.2-2' }} tCO₂e</span></div>
+                  <div class="gauge-track"><div class="gz-green" style="width:33%"></div><div class="gz-yellow" style="width:33%"></div><div class="gz-red" style="width:34%"></div><div class="gauge-marker" [style.left.%]="getHistoryTotalNeedlePct(selectedHistory)" [style.background]="getHistoryZone(selectedHistory) === 'green' ? '#22c55e' : getHistoryZone(selectedHistory) === 'yellow' ? '#f59e0b' : '#ef4444'"></div></div>
+                  <div class="gauge-legend"><span><span class="gl-dot gld-g"></span> &lt; {{ thr.total.green }} t</span><span><span class="gl-dot gld-y"></span> {{ thr.total.green }}–{{ thr.total.yellow }} t</span><span><span class="gl-dot gld-r"></span> &gt; {{ thr.total.yellow }} t</span></div>
+                </div>
+                <div class="zone-verdict" [class.zone-verdict--green]="getHistoryZone(selectedHistory) === 'green'" [class.zone-verdict--yellow]="getHistoryZone(selectedHistory) === 'yellow'" [class.zone-verdict--red]="getHistoryZone(selectedHistory) === 'red'"><div class="zone-verdict__icon">{{ getHistoryZone(selectedHistory) === 'green' ? '🟢' : getHistoryZone(selectedHistory) === 'yellow' ? '🟡' : '🔴' }}</div><div>{{ getHistoryZoneLabel(selectedHistory) }}</div></div>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="historyTotal > 20" class="pagination"><button class="btn btn--ghost" [disabled]="historyPage === 0" (click)="prevPage()">← Précédent</button><span>Page {{ historyPage + 1 }}</span><button class="btn btn--ghost" [disabled]="(historyPage+1)*20 >= historyTotal" (click)="nextPage()">Suivant →</button></div>
+        </ng-container>
+      </div>
+    </ng-container>
+
+    <!-- VUE PROFIL -->
+    <ng-container *ngIf="activeView === 'profile'">
+      <div class="topbar"><h2>Mon profil</h2></div>
+      <div class="profile-hero"><div class="profile-av">{{ getInitials(currentUser.name || '') }}</div><div class="profile-info"><div class="profile-name">{{ currentUser.name }}</div><div class="profile-email">{{ currentUser.emailContact }}</div><div class="profile-meta"><span>✓ Actif</span><span>🏢 {{ currentUser.companyName || '—' }}</span><span>📊 {{ totalCalcs }} calcul(s)</span></div></div><button class="btn btn--primary" (click)="enableProfileEdit()" *ngIf="!profileEditing">✏️ Modifier</button></div>
+      <div class="card"><div *ngIf="!profileEditing"><div *ngIf="profileMessage" class="alert success">{{ profileMessage }}</div><div class="info-list"><div class="info-row"><span class="info-label">👤 Nom</span><span class="info-value">{{ currentUser.name || 'Non renseigné' }}</span></div><div class="info-row"><span class="info-label">📧 Email</span><span class="info-value">{{ currentUser.emailContact }}</span></div><div class="info-row"><span class="info-label">🏢 Entreprise</span><span class="info-value">{{ currentUser.companyName || 'Non renseigné' }}</span></div><div class="info-row"><span class="info-label">🔐 Rôle</span><span class="info-value">{{ currentUser.role }}</span></div></div></div><div *ngIf="profileEditing"><div *ngIf="profileError" class="alert error">{{ profileError }}</div><form [formGroup]="profileForm" (ngSubmit)="saveProfile()"><div class="fields-grid"><div class="field"><label>👤 Nom complet</label><input formControlName="name" placeholder="Nom complet"><span class="field-error" *ngIf="profileForm.get('name')?.invalid && profileForm.get('name')?.touched">Requis</span></div><div class="field"><label>📧 Email</label><input formControlName="emailContact" placeholder="email@entreprise.com" type="email"></div><div class="field"><label>🏢 Entreprise</label><input formControlName="companyName" placeholder="Nom de l'entreprise"></div><div class="field"><label>🔑 Nouveau mot de passe <span class="optional">(laisser vide)</span></label><input formControlName="password" type="password" autocomplete="new-password"></div></div><div class="modal-actions"><button type="button" class="btn btn--ghost" (click)="cancelProfileEdit()">Annuler</button><button type="submit" class="btn btn--primary" [disabled]="profileLoading || profileForm.invalid"><span *ngIf="!profileLoading">💾 Enregistrer</span><span *ngIf="profileLoading">Enregistrement…</span></button></div></form></div></div>
+    </ng-container>
+
+  </main>
+</div>

@@ -1,0 +1,220 @@
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+
+  <a href="#" class="logo">
+    <span class="logo-text">
+      EcoPulse <small>by X&V Electronics</small>
+    </span>
+  </a>
+
+  <div class="nav-links">
+    <a routerLink="/Fonctionalité">Fonctionnalités</a>
+    <a routerLink="/propos">À propos</a>
+    <a href="#contact">Contact</a>
+  </div>
+
+  <div class="nav-actions">
+    <a routerLink="/login" class="btn-outline-light">Connexion</a>
+    <a routerLink="/register" class="btn-primary-small">Créer un compte</a>
+  </div>
+
+</nav>
+
+<!-- ===== MAIN ===== -->
+<main class="login-main">
+
+  <div class="bg-circle bg-circle-1"></div>
+  <div class="bg-circle bg-circle-2"></div>
+  <div class="bg-grid"></div>
+
+  <div class="login-wrapper">
+
+    <!-- LEFT PANEL -->
+    <aside class="login-left">
+
+      <div class="ll-badge">
+        <span class="pulse-dot"></span>
+        Améliorer votre impact carbone
+      </div>
+
+      <div class="ll-headline">
+        <h2>
+          Chaque émission mesurée est une<br>
+          <em>émission maîtrisée</em>
+        </h2>
+      </div>
+
+      <!-- Dashboard preview (UI only) -->
+      <div class="ll-dashboard">
+
+        <div class="dash-header">
+          <span class="dash-title">Bilan carbone — 2024</span>
+          <span class="dash-live">● LIVE</span>
+        </div>
+
+        <div class="dash-total">
+          <span class="dash-big">78.7</span>
+          <span class="dash-unit">tCO₂e</span>
+          <span class="dash-trend">↓ 12% par rapport à 2023</span>
+        </div>
+
+        <div class="dash-scopes">
+
+          <div class="ds-row">
+            <span class="ds-label">S1</span>
+            <div class="ds-track">
+              <div class="ds-fill" style="width:45%"></div>
+            </div>
+            <span class="ds-val">24.8t</span>
+          </div>
+
+          <div class="ds-row">
+            <span class="ds-label">S2</span>
+            <div class="ds-track">
+              <div class="ds-fill" style="width:22%"></div>
+            </div>
+            <span class="ds-val">12.3t</span>
+          </div>
+
+          <div class="ds-row">
+            <span class="ds-label">S3</span>
+            <div class="ds-track">
+              <div class="ds-fill" style="width:75%"></div>
+            </div>
+            <span class="ds-val">41.6t</span>
+          </div>
+
+        </div>
+
+        <div class="dash-certs">
+          <span class="dcert">ISO 14064</span>
+          <span class="dcert">GHG Protocol</span>
+          <span class="dcert">CSRD</span>
+        </div>
+
+      </div>
+
+    </aside>
+
+    <!-- RIGHT PANEL -->
+    <section class="login-right">
+
+      <div class="lr-top">
+        <span>Pas encore de compte ?</span>
+        <a routerLink="/register">S'inscrire →</a>
+      </div>
+
+      <div class="auth-card">
+
+        <div class="auth-header">
+          <h1>Bon retour 👋</h1>
+          <p>Connectez-vous à votre espace EcoPulse</p>
+        </div>
+
+        <!-- FORM (IMPORTANT ANGULAR) -->
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+          <!-- EMAIL -->
+          <div class="field">
+            <label>Email</label>
+
+            <div class="input-wrap">
+              <input
+                type="email"
+                formControlName="email"
+                placeholder="nom@entreprise.com"
+              />
+            </div>
+          </div>
+
+          <!-- PASSWORD -->
+          <div class="field">
+            <label>Mot de passe</label>
+
+            <div class="input-wrap">
+              <input
+                type="password"
+                formControlName="password"
+                placeholder="••••••••"
+              />
+            </div>
+          </div>
+
+          <!-- ERROR -->
+          <p *ngIf="error" class="error-msg">
+            {{ error }}
+          </p>
+
+          <!-- SUBMIT -->
+          <button
+            type="submit"
+            class="btn-submit"
+            [disabled]="loading || form.invalid"
+          >
+            <span *ngIf="!loading">Se connecter</span>
+            <span *ngIf="loading">Connexion...</span>
+          </button>
+
+        </form>
+
+        <!-- DIVIDER -->
+        <div class="divider">
+          <span>ou continuer avec</span>
+        </div>
+
+        <!-- SSO -->
+        <div class="sso-row">
+
+          <button class="sso-btn" type="button">
+            Google
+          </button>
+
+          <button class="sso-btn" type="button">
+            Microsoft
+          </button>
+
+        </div>
+
+      </div>
+
+      <p class="lr-bottom">
+        En continuant, vous acceptez nos conditions d’utilisation
+        et notre politique de confidentialité.
+      </p>
+
+    </section>
+
+  </div>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+
+  <div class="footer-inner">
+
+    <div class="footer-brand">
+      <h3>EcoPulse</h3>
+      <p>Piloter l’empreinte carbone intelligemment.</p>
+    </div>
+
+    <div class="footer-links">
+      <div>
+        <a routerLink="/features">Fonctionnalités</a>
+        <a routerLink="/propos">À propos</a>
+        <a href="#">Contact</a>
+      </div>
+
+      <div>
+        <a href="#">Mentions légales</a>
+        <a href="#">Confidentialité</a>
+        <a href="#">Support</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="copy">
+    © 2026 EcoPulse — X&V Electronics
+  </div>
+
+</footer>

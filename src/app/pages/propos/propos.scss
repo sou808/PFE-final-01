@@ -1,0 +1,414 @@
+/* =============================================
+   about.component.scss — EcoPulse À propos
+   Partage les variables et composants de home
+   ============================================= */
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --cream-bg:#F7F3ED;
+  --sand:#EFE7DA;
+  --pure-white:#FAF7F2;
+
+  --green-deep:#0A3622;
+  --green-forest:#145C3A;
+  --green-primary:#92AF9F;
+  --green-bright:#6F9F86;
+  --green-moss:#B7CDBE;
+  --green-pale:#E5EFE8;
+
+  --grey-soft:#6B7A6F;
+  --grey-light:#D8DED7;
+  --charcoal:#1E2A22;
+
+  --shadow-sm:0 6px 14px rgba(0,0,0,0.04);
+  --shadow-lg:0 25px 40px -12px rgba(0,0,0,0.08);
+}
+
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--cream-bg);
+  color:var(--charcoal);
+  overflow-x:hidden;
+}
+
+/* =========================
+   NAVBAR (identique home)
+========================= */
+
+.navbar{
+  position:fixed;top:0;left:0;right:0;
+  padding:1rem 5%;
+  background:rgba(247,243,237,0.92);
+  display:flex;justify-content:space-between;align-items:center;
+  backdrop-filter:blur(12px);
+  z-index:1000;
+  border-bottom:1px solid rgba(0,0,0,0.04);
+}
+
+.logo{display:flex;align-items:center;gap:0.7rem;text-decoration:none}
+
+.logo-text{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.3rem;font-weight:700;
+  color:var(--green-deep);
+}
+.logo-text small{font-size:0.7rem;color:var(--grey-soft)}
+
+.nav-links{display:flex;gap:2rem}
+.nav-links a{
+  text-decoration:none;color:var(--charcoal);
+  font-weight:500;transition:0.3s;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--green-forest)}
+.nav-links a.active{border-bottom:2px solid var(--green-primary);padding-bottom:2px}
+
+.nav-actions{display:flex;gap:1rem}
+
+.btn-outline-light{
+  border:1.5px solid var(--green-primary);
+  padding:0.6rem 1.2rem;border-radius:50px;
+  text-decoration:none;color:var(--green-primary);font-weight:600;transition:0.3s;
+}
+.btn-outline-light:hover{background:var(--green-primary);color:#000}
+
+.btn-primary-small{
+  background:var(--green-primary);color:#000;
+  padding:0.6rem 1.4rem;border-radius:50px;
+  text-decoration:none;font-weight:600;transition:0.3s;
+}
+.btn-primary-small:hover{background:var(--green-bright)}
+
+/* =========================
+   SHARED UTILS
+========================= */
+
+.section-tag{
+  display:inline-block;
+  background:var(--green-pale);color:var(--green-forest);
+  padding:0.4rem 1rem;border-radius:50px;
+  font-size:0.75rem;font-weight:700;
+  margin-bottom:1rem;
+}
+
+.section-header{text-align:center;margin-bottom:3.5rem}
+
+.section-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:2.2rem;color:var(--green-deep);
+  line-height:1.3;max-width:680px;margin:0 auto;
+}
+
+.gradient-highlight{
+  background:linear-gradient(135deg,var(--green-primary),var(--green-bright));
+  -webkit-background-clip:text;color:transparent;
+}
+
+.organic-blob-1,.organic-blob-2{
+  position:absolute;border-radius:50%;filter:blur(70px);z-index:-1;
+}
+.organic-blob-1{width:500px;height:500px;background:rgba(146,175,159,0.18);top:-120px;right:-100px}
+.organic-blob-2{width:450px;height:450px;background:rgba(183,205,190,0.25);bottom:-120px;left:-100px}
+
+/* =========================
+   ABOUT HERO
+========================= */
+
+.about-hero{
+  min-height:55vh;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;
+  padding:9rem 5% 5rem;
+  position:relative;
+  background:var(--cream-bg);
+}
+
+.about-hero-inner{max-width:720px}
+
+.about-hero h1{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:3.8rem;line-height:1.2;
+  color:var(--green-deep);
+  margin-bottom:1.2rem;
+}
+
+.about-hero .hero-desc{
+  color:var(--grey-soft);
+  line-height:1.8;
+  font-size:1.05rem;
+  max-width:600px;margin:0 auto;
+}
+
+/* =========================
+   MISSION
+========================= */
+
+.mission-section{
+  padding:5rem 5%;
+  background:var(--sand);
+}
+
+.mission-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4rem;
+  align-items:center;
+  max-width:1100px;margin:0 auto;
+}
+
+.mission-text .section-title{text-align:left;margin:0 0 1.5rem}
+
+.mission-text p{
+  color:var(--grey-soft);line-height:1.8;
+  margin-bottom:1rem;
+}
+
+.mission-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;
+}
+
+.mstat-card{
+  background:var(--cream-bg);
+  border-radius:20px;padding:1.5rem;
+  text-align:center;
+  box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;gap:0.4rem;
+}
+
+.mstat-num{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:2.2rem;font-weight:700;
+  color:var(--green-forest);
+}
+
+.mstat-label{
+  font-size:0.8rem;color:var(--grey-soft);line-height:1.4;
+}
+
+/* =========================
+   MÉTHODOLOGIE
+========================= */
+
+.methodology-section{
+  padding:5rem 5%;
+  background:var(--cream-bg);
+}
+
+.method-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:1.8rem;
+  max-width:1100px;margin:0 auto;
+}
+
+.method-card{
+  background:var(--sand);
+  padding:2rem;border-radius:24px;
+  box-shadow:var(--shadow-sm);
+  transition:transform 0.3s;
+}
+.method-card:hover{transform:translateY(-5px)}
+
+.method-icon{
+  font-size:2rem;margin-bottom:1rem;
+  width:56px;height:56px;
+  background:var(--green-pale);border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+.method-card h3{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.1rem;font-weight:600;
+  color:var(--green-deep);margin-bottom:0.75rem;
+}
+
+.method-card p{
+  color:var(--grey-soft);line-height:1.7;font-size:0.9rem;
+}
+
+/* =========================
+   GLOSSAIRE
+========================= */
+
+.glossary-section{
+  padding:5rem 5%;
+  background:var(--sand);
+}
+
+.glossary-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;
+  max-width:1200px;margin:0 auto;
+}
+
+.glossary-card{
+  background:var(--cream-bg);
+  padding:1.8rem;border-radius:22px;
+  box-shadow:var(--shadow-sm);
+  border-left:4px solid var(--green-moss);
+  transition:transform 0.3s,box-shadow 0.3s;
+}
+.glossary-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+
+.glossary-term{margin-bottom:0.9rem}
+
+.term-badge{
+  display:inline-block;
+  padding:0.3rem 0.85rem;
+  border-radius:50px;
+  font-size:0.75rem;font-weight:700;
+  letter-spacing:0.03em;
+}
+
+.badge-s1{background:#FFF3E0;color:#E65100;border:1px solid #FFCC80}
+.badge-s2{background:#E3F2FD;color:#0D47A1;border:1px solid #90CAF9}
+.badge-s3{background:#E8F5E9;color:#1B5E20;border:1px solid #A5D6A7}
+.badge-co2{background:#EDE7F6;color:#4527A0;border:1px solid #CE93D8}
+.badge-ademe{background:var(--green-pale);color:var(--green-forest);border:1px solid var(--green-moss)}
+.badge-csrd{background:#FCE4EC;color:#880E4F;border:1px solid #F48FB1}
+
+.glossary-def{
+  color:var(--grey-soft);
+  line-height:1.7;font-size:0.88rem;
+  margin-bottom:1rem;
+}
+.glossary-def strong{color:var(--charcoal)}
+.glossary-def em{font-style:italic}
+
+.glossary-formula{
+  background:var(--sand);
+  border-radius:10px;
+  padding:0.6rem 0.9rem;
+  font-family:'Courier New',monospace;
+  font-size:0.8rem;
+  color:var(--green-forest);
+  border:1px solid var(--grey-light);
+}
+
+/* =========================
+   SECTEURS
+========================= */
+
+.sectors-section{
+  padding:5rem 5%;
+  background:var(--cream-bg);
+}
+
+.sectors-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:2rem;
+  max-width:1100px;margin:0 auto;
+}
+
+.sector-card{
+  background:var(--sand);
+  padding:2rem;border-radius:24px;
+  box-shadow:var(--shadow-sm);
+  text-align:center;
+  transition:transform 0.3s;
+}
+.sector-card:hover{transform:translateY(-5px)}
+
+.sector-icon{
+  font-size:2.5rem;margin-bottom:1rem;
+  display:block;
+}
+
+.sector-card h3{
+  font-family:'Space Grotesk',sans-serif;
+  color:var(--green-deep);margin-bottom:0.7rem;font-size:1.1rem;
+}
+
+.sector-card p{color:var(--grey-soft);line-height:1.6;font-size:0.9rem}
+
+/* =========================
+   TEAM
+========================= */
+
+.team-section{
+  padding:5rem 5%;
+  background:var(--sand);
+}
+
+.team-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:2rem;
+  max-width:800px;margin:0 auto;
+}
+
+.team-card{
+  background:var(--cream-bg);
+  padding:2rem;border-radius:24px;
+  text-align:center;
+  box-shadow:var(--shadow-sm);
+  transition:transform 0.3s;
+}
+.team-card:hover{transform:translateY(-5px)}
+
+.team-avatar{
+  width:64px;height:64px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--green-primary),var(--green-bright));
+  color:#000;
+  font-weight:700;font-size:1.2rem;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 1rem;
+}
+
+.team-card h4{
+  color:var(--green-deep);
+  font-family:'Space Grotesk',sans-serif;
+  margin-bottom:0.3rem;
+}
+.team-card span{font-size:0.82rem;color:var(--grey-soft)}
+
+/* =========================
+   FOOTER (identique home)
+========================= */
+
+footer{
+  background:var(--sand);color:var(--charcoal);
+  padding:3rem 5%;margin-top:4rem;
+  border-top:1px solid rgba(0,0,0,0.05);
+}
+
+.footer-inner{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:2rem;
+}
+
+.footer-brand h3{font-family:'Space Grotesk',sans-serif;margin-bottom:0.7rem}
+.footer-brand p{color:var(--grey-soft)}
+
+.footer-links{display:flex;gap:3rem}
+.footer-links a{
+  display:block;margin-bottom:0.6rem;
+  color:var(--charcoal);text-decoration:none;transition:0.3s;
+}
+.footer-links a:hover{color:var(--green-primary)}
+
+.copy{
+  margin-top:2rem;padding-top:1rem;
+  border-top:1px solid rgba(0,0,0,0.06);
+  text-align:center;font-size:0.8rem;color:var(--grey-soft);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:900px){
+  .mission-grid{grid-template-columns:1fr}
+  .about-hero h1{font-size:2.8rem}
+  .nav-links{display:none}
+}
+
+@media(max-width:600px){
+  .about-hero h1{font-size:2.2rem}
+  .mission-stats{grid-template-columns:1fr 1fr}
+  .section-title{font-size:1.7rem}
+  .footer-inner{flex-direction:column}
+  .footer-links{flex-direction:column;gap:1rem}
+}

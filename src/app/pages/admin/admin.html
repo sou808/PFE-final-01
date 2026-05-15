@@ -1,0 +1,977 @@
+<app-toast-container></app-toast-container>
+<div class="layout">
+
+  <!-- ══════════════ SIDEBAR ADMIN ══════════════ -->
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="brand">
+        <div class="brand__icon">🌿</div>
+        <div class="brand__name">Eco<span>Pulse</span></div>
+      </div>
+      <div class="role-badge role-badge--admin">⚙️ ADMIN</div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="nav-section">Gestion</div>
+
+      <div class="nav-item" [class.active]="activeMenu === 'users'" (click)="setMenu('users')">
+        <div class="nav-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+               [attr.stroke]="activeMenu==='users' ? '#5ddba0' : 'rgba(255,255,255,0.5)'"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+          </svg>
+        </div>
+        <span>Utilisateurs</span>
+        <div class="nav-count">{{ userCount }}</div>
+      </div>
+
+      <div class="nav-item" [class.active]="activeMenu === 'sectors'" (click)="setMenu('sectors')">
+        <div class="nav-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+               [attr.stroke]="activeMenu==='sectors' ? '#5ddba0' : 'rgba(255,255,255,0.5)'"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="7" height="9" rx="1"/>
+            <rect x="15" y="3" width="7" height="5" rx="1"/>
+            <rect x="15" y="12" width="7" height="9" rx="1"/>
+            <rect x="2" y="16" width="7" height="5" rx="1"/>
+          </svg>
+        </div>
+        <span>Secteurs</span>
+        <div class="nav-count">{{ sectors.length }}</div>
+      </div>
+
+      <div class="nav-section">Compte</div>
+
+      <div class="nav-item" [class.active]="activeMenu === 'profile'" (click)="setMenu('profile')">
+        <div class="nav-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+               [attr.stroke]="activeMenu==='profile' ? '#5ddba0' : 'rgba(255,255,255,0.5)'"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <span>Mon profil</span>
+      </div>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="av" style="background:var(--brand-pale);color:var(--brand)">A</div>
+      <div>
+        <div class="user-name">Administrateur</div>
+        <div class="user-role">admin&#64;carbontracker.com</div>
+      </div>
+      <button class="logout-btn" (click)="logout()" title="Déconnexion">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="rgba(255,255,255,0.5)" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <main class="main-content">
+
+    <div class="alert error"   *ngIf="error">⚠️ {{ error }}</div>
+    <div class="alert success" *ngIf="success">✅ {{ success }}</div>
+
+    <!-- ═══════════════════ UTILISATEURS ═══════════════════ -->
+    <ng-container *ngIf="activeMenu === 'users'">
+
+      <!-- Topbar avec recherche -->
+      <div class="topbar">
+        <div>
+          <h2 style="font-size:20px;font-weight:800">Gestion des utilisateurs</h2>
+          <p style="font-size:12px;color:var(--text-3);margin-top:3px">
+            {{ userCount }} utilisateur(s) · {{ companyCount }} entreprise(s)
+          </p>
+        </div>
+
+        <!-- Barre de recherche -->
+        <div class="search-bar">
+          <svg class="search-bar__icon" width="14" height="14" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input
+            type="text"
+            class="search-bar__input"
+            [(ngModel)]="searchTerm"
+            placeholder="Rechercher par nom, email, entreprise…"
+          >
+          <button *ngIf="searchTerm" class="search-bar__clear" (click)="searchTerm=''">✕</button>
+        </div>
+
+        <button class="btn btn--primary" (click)="openAdd()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Créer un compte
+        </button>
+      </div>
+
+      <!-- Stats rapides -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px;padding:0 26px">
+        <div class="stat-card">
+          <div class="stat-card__val" style="color:var(--brand)">{{ userCount }}</div>
+          <div class="stat-card__lbl">Utilisateurs actifs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__val" style="color:#3b82f6">{{ companyCount }}</div>
+          <div class="stat-card__lbl">Entreprises</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__val" style="color:#8b5cf6">{{ filteredUsers.length }}</div>
+          <div class="stat-card__lbl">{{ searchTerm ? 'Résultats' : 'Comptes utilisateurs' }}</div>
+        </div>
+      </div>
+
+      <!-- Tableau -->
+      <div class="card" style="margin:0 26px 26px">
+        <div class="card-header">
+          <span class="card-title">
+            {{ filteredUsers.length }} compte(s)
+            <span *ngIf="searchTerm"
+                  style="color:var(--text-3);font-weight:400;font-size:12px;margin-left:6px">
+              · résultats pour "{{ searchTerm }}"
+            </span>
+          </span>
+          <button *ngIf="searchTerm" class="btn btn--ghost btn--sm" (click)="searchTerm=''">
+            ✕ Effacer la recherche
+          </button>
+        </div>
+
+        <div *ngIf="loading && users.length === 0"
+             style="padding:40px;text-align:center;color:var(--text-3)">
+          Chargement…
+        </div>
+
+        <div *ngIf="!loading || users.length > 0" style="overflow-x:auto">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>Email</th>
+                <th>Entreprise</th>
+                <th>Rôle</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of filteredUsers; trackBy: trackById">
+                <td>
+                  <div class="user-cell">
+                    <div class="user-avatar"
+                         [style.background]="getAvatarColor(user.role)"
+                         [style.color]="getTextColor(user.role)">
+                      {{ getInitials(user.name || '') }}
+                    </div>
+                    <span style="font-weight:600;color:var(--text)">{{ user.name }}</span>
+                  </div>
+                </td>
+                <td class="td-muted">{{ user.emailContact }}</td>
+                <td class="td-muted">{{ user.companyName || '—' }}</td>
+                <td>
+                  <span class="role-tag" [class.role-tag--admin]="user.role === 'ADMIN'">
+                    {{ user.role }}
+                  </span>
+                </td>
+                <td style="text-align:right">
+                  <div style="display:flex;gap:6px;justify-content:flex-end">
+                    <button class="btn btn--ghost btn--sm" (click)="openEdit(user)">✏️</button>
+                    <button class="btn btn--danger btn--sm" (click)="openDelete(user)"
+                            [disabled]="user.role === 'ADMIN'">🗑</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- État vide recherche -->
+              <tr *ngIf="filteredUsers.length === 0 && searchTerm">
+                <td colspan="5">
+                  <div class="empty-search">
+                    <div class="empty-search__icon">🔍</div>
+                    <div class="empty-search__title">Aucun résultat pour "{{ searchTerm }}"</div>
+                    <div class="empty-search__sub">Vérifiez l'orthographe ou
+                      <button (click)="searchTerm=''" class="empty-search__link">
+                        effacez la recherche
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- État vide liste -->
+              <tr *ngIf="filteredUsers.length === 0 && !searchTerm && !loading">
+                <td colspan="5">
+                  <div class="empty-search">
+                    <div class="empty-search__icon">👥</div>
+                    <div class="empty-search__title">Aucun utilisateur</div>
+                    <div class="empty-search__sub">Créez le premier compte avec le bouton ci-dessus.</div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </ng-container>
+
+
+    <!-- ═══════════════════ SECTEURS ═══════════════════ -->
+    <ng-container *ngIf="activeMenu === 'sectors'">
+
+      <div class="topbar">
+        <div>
+          <h2 style="font-size:20px;font-weight:800">Secteurs &amp; Modèles</h2>
+          <p style="font-size:12px;color:var(--text-3);margin-top:3px">
+            {{ sectors.length }} secteur(s) configuré(s)
+          </p>
+        </div>
+        <button class="btn btn--primary" (click)="openAddSector()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Nouveau secteur
+        </button>
+      </div>
+
+      <div style="padding:0 26px 26px">
+        <div class="disclaimer-banner">
+          <div class="disclaimer-banner__icon">⚠️</div>
+          <div>
+            <strong>Données de référence — approximations pédagogiques.</strong>
+            Les valeurs présentées ici sont issues de sources publiques (ADEME 2024, CORSIA OACI, constructeurs, ICAO CAEP).
+            Elles ne constituent pas des données certifiées.
+          </div>
+        </div>
+
+        <div *ngIf="sectorsLoading"
+             style="padding:40px;text-align:center;color:var(--text-3)">
+          Chargement des secteurs…
+        </div>
+
+        <div *ngFor="let s of sectors; trackBy: trackById" class="sector-admin-card">
+          <div class="sector-admin-card__header" [style.background]="s.color || '#f4f7f5'">
+            <div class="sector-admin-card__left">
+              <div class="sector-admin-card__icon">{{ s.icon }}</div>
+              <div>
+                <div class="sector-admin-card__name">{{ s.name }}</div>
+                <div class="sector-admin-card__desc">{{ s.description | slice:0:100 }}…</div>
+                <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                  <span *ngFor="let sc of s.scopes"
+                        [ngClass]="'scope-pill-sm scope-pill-sm--' + sc.scopeNumber">
+                    {{ sc.label }}
+                  </span>
+                  <span class="scope-pill-sm"
+                        style="background:rgba(0,0,0,.08);color:var(--text-2)">
+                    {{ s.equipments.length }} modèle(s)
+                  </span>
+                  <span class="scope-pill-sm"
+                        style="background:rgba(0,0,0,.08);color:var(--text-2)">
+                    {{ s.unitLabel }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="sector-admin-card__actions">
+              <button class="btn btn--ghost btn--sm" (click)="openAddEquipment(s)">+ Modèle</button>
+              <button class="btn btn--ghost btn--sm" (click)="openEditSector(s)">✏️</button>
+              <button class="btn btn--danger btn--sm" (click)="openDeleteSector(s)">🗑</button>
+              <button class="btn btn--ghost btn--sm" (click)="toggleExpand(s.id!)">
+                {{ isExpanded(s.id!) ? '▲ Réduire' : '▼ Détails' }}
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="isExpanded(s.id!)" class="sector-admin-card__body">
+            <div style="margin-bottom:20px">
+              <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-3);margin-bottom:10px">
+                Formules des scopes
+              </div>
+              <div class="scope-tabs">
+                <button *ngFor="let sc of s.scopes; let i=index"
+                        class="scope-tab"
+                        [class.scope-tab--active]="getActiveScopeIndex(s.id!) === i"
+                        (click)="setActiveScope(s.id!, i)">
+                  <span class="scope-tab-dot" [ngClass]="'scope-tab-dot--' + (i+1)"></span>
+                  {{ sc.label }}
+                </button>
+              </div>
+              <div *ngFor="let sc of s.scopes; let i=index">
+                <div *ngIf="getActiveScopeIndex(s.id!) === i" class="scope-detail-panel">
+                  <div class="scope-detail-title">{{ sc.title }}</div>
+                  <div class="scope-detail-desc">{{ sc.description }}</div>
+                  <div class="formula-block">
+                    <span class="formula-block__label">📐 Formule</span>
+                    <code>{{ sc.formula }}</code>
+                    <span class="unit-tag">{{ sc.unit }}</span>
+                  </div>
+                  <div *ngIf="sc.vars && sc.vars.length > 0" style="margin-top:12px">
+                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-3);letter-spacing:.4px;margin-bottom:8px">
+                      Variables
+                    </div>
+                    <div class="vars-list">
+                      <div *ngFor="let v of sc.vars" class="var-item">
+                        <code class="var-item__key">{{ v.key }}</code>
+                        <span class="var-item__desc">{{ v.description || v.desc }}</span>
+                        <span class="var-item__range" *ngIf="getRange(v.key) as r">
+                          📊 {{ r.hint }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-3)">
+                  🛠️ Modèles enregistrés ({{ s.equipments.length }})
+                </div>
+                <button class="btn btn--ghost btn--sm" (click)="openAddEquipment(s)">
+                  + Ajouter un modèle
+                </button>
+              </div>
+
+              <div class="admin-equipment-grid" *ngIf="s.equipments.length > 0">
+                <div class="admin-eq-card"
+                     *ngFor="let eq of s.equipments; trackBy: trackById">
+                  <div class="admin-eq-card__header">
+                    <div>
+                      <div class="admin-eq-card__name">{{ eq.name }}</div>
+                      <div class="admin-eq-card__meta">
+                        {{ eq.manufacturer }} ·
+                        <span class="admin-eq-card__cat">{{ eq.category }}</span>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:4px">
+                      <button class="btn btn--ghost btn--sm"
+                              (click)="openEditEquipment(s, eq)">✏️</button>
+                      <button class="btn btn--danger btn--sm"
+                              (click)="openDeleteEquipment(s, eq)">🗑</button>
+                    </div>
+                  </div>
+                  <div class="admin-eq-specs" *ngIf="eq.specs && eq.specs.length > 0">
+                    <div *ngFor="let sp of eq.specs.slice(0,5)" class="admin-eq-spec">
+                      <span class="admin-eq-spec__icon">{{ sp.icon }}</span>
+                      <span class="admin-eq-spec__label">{{ sp.label }}</span>
+                      <span class="admin-eq-spec__value">{{ sp.value }}</span>
+                    </div>
+                  </div>
+                  <div *ngIf="eq.presetValues && (eq.presetValues | keyvalue).length > 0"
+                       style="margin-top:8px">
+                    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--text-3);margin-bottom:6px">
+                      Valeurs par défaut
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:4px">
+                      <span *ngFor="let kv of eq.presetValues | keyvalue"
+                            class="preset-tag"
+                            [class.preset-tag--warn]="isOutOfRange(kv.key, +kv.value)"
+                            [title]="getRange(kv.key)?.hint || ''">
+                        <code>{{ kv.key }}</code>
+                        <strong>{{ kv.value }}</strong>
+                        <span *ngIf="isOutOfRange(kv.key, +kv.value)"> ⚠️</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="empty-state" *ngIf="s.equipments.length === 0">
+                <div class="empty-state__icon">📭</div>
+                <div class="empty-state__title">Aucun modèle</div>
+                <button class="btn btn--primary" style="margin-top:12px"
+                        (click)="openAddEquipment(s)">
+                  + Ajouter le premier modèle
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+
+    <!-- ═══════════════════ PROFIL ADMIN ═══════════════════ -->
+    <ng-container *ngIf="activeMenu === 'profile'">
+      <div class="topbar">
+        <h2 style="font-size:20px;font-weight:800">Mon profil administrateur</h2>
+      </div>
+      <div style="padding:26px">
+        <div class="card" style="padding:28px">
+          <div class="profile-hero">
+            <div class="profile-av" style="background:var(--brand);color:#fff">A</div>
+            <div class="profile-info">
+              <div class="profile-name">Administrateur</div>
+              <div class="profile-email">admin&#64;carbontracker.com</div>
+              <div class="profile-meta">
+                <span style="padding:4px 12px;background:var(--brand-pale);color:var(--brand);border-radius:20px;font-size:12px;font-weight:700">
+                  ⚙️ ADMIN
+                </span>
+                <span style="padding:4px 12px;background:var(--blue-bg);color:var(--blue-tx);border-radius:20px;font-size:12px;font-weight:700">
+                  EcoPulse
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+  </main>
+</div>
+
+
+<!-- ═══════════════ MODALES ═══════════════ -->
+
+<!-- Créer utilisateur -->
+<div class="modal-overlay" *ngIf="showAddModal" (click)="showAddModal=false" role="dialog">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2>Créer un compte utilisateur</h2>
+        <div class="modal-sub">Accès utilisateur standard</div>
+      </div>
+      <button class="modal-close" (click)="showAddModal=false">✕</button>
+    </div>
+    <form [formGroup]="addForm" (ngSubmit)="submitAdd()">
+      <div class="fields-grid">
+        <div class="field">
+          <label>👤 Nom complet</label>
+          <input formControlName="name" placeholder="Prénom Nom" type="text">
+          <span class="field-error"
+                *ngIf="addForm.get('name')?.invalid && addForm.get('name')?.touched">
+            Requis (min. 2 caractères)
+          </span>
+        </div>
+        <div class="field">
+          <label>📧 Adresse e-mail</label>
+          <input formControlName="email" placeholder="email@entreprise.com" type="email">
+          <span class="field-error"
+                *ngIf="addForm.get('email')?.invalid && addForm.get('email')?.touched">
+            Email valide requis
+          </span>
+        </div>
+        <div class="field">
+          <label>🔑 Mot de passe</label>
+          <input formControlName="password" placeholder="Min. 6 caractères"
+                 type="password" autocomplete="new-password">
+          <span class="field-error"
+                *ngIf="addForm.get('password')?.invalid && addForm.get('password')?.touched">
+            Min. 6 caractères
+          </span>
+        </div>
+        <div class="field">
+          <label>🏢 Entreprise</label>
+          <input formControlName="companyName" placeholder="Nom de l'entreprise" type="text">
+          <span class="field-error"
+                *ngIf="addForm.get('companyName')?.invalid && addForm.get('companyName')?.touched">
+            Requis
+          </span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn--ghost" (click)="showAddModal=false">Annuler</button>
+        <button type="submit" class="btn btn--primary" [disabled]="addForm.invalid || loading">
+          <span *ngIf="!loading">Créer le compte</span>
+          <span *ngIf="loading">Création…</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modifier utilisateur -->
+<div class="modal-overlay" *ngIf="showEditModal" (click)="showEditModal=false" role="dialog">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2>Modifier le compte</h2>
+        <div class="modal-sub">{{ selectedUser?.name }}</div>
+      </div>
+      <button class="modal-close" (click)="showEditModal=false">✕</button>
+    </div>
+    <form [formGroup]="editForm" (ngSubmit)="submitEdit()">
+      <div class="fields-grid">
+        <div class="field"><label>👤 Nom</label><input formControlName="name" type="text"></div>
+        <div class="field"><label>📧 Email</label><input formControlName="emailContact" type="email"></div>
+        <div class="field"><label>🏢 Entreprise</label><input formControlName="companyName" type="text"></div>
+        <div class="field">
+          <label>🔑 Nouveau mot de passe <span class="optional">(laisser vide)</span></label>
+          <input formControlName="password" type="password"
+                 placeholder="••••••••" autocomplete="new-password">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn--ghost" (click)="showEditModal=false">Annuler</button>
+        <button type="submit" class="btn btn--primary" [disabled]="editForm.invalid || loading">
+          <span *ngIf="!loading">Enregistrer</span>
+          <span *ngIf="loading">Sauvegarde…</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Supprimer utilisateur -->
+<div class="modal-overlay" *ngIf="showDeleteModal" (click)="showDeleteModal=false" role="dialog">
+  <div class="modal modal--sm" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Supprimer ce compte ?</h2>
+      <button class="modal-close" (click)="showDeleteModal=false">✕</button>
+    </div>
+    <p style="color:var(--text-2);font-size:14px;margin-bottom:20px">
+      Supprimer <strong>{{ selectedUser?.name }}</strong>
+      ({{ selectedUser?.emailContact }}) ?<br>
+      <span style="color:var(--red-tx);font-size:13px">
+        Cette action est irréversible et supprime tous ses calculs.
+      </span>
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn--ghost" (click)="showDeleteModal=false">Annuler</button>
+      <button class="btn btn--danger" (click)="confirmDelete()" [disabled]="loading">
+        Supprimer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Secteur modal -->
+<div class="modal-overlay" *ngIf="showSectorModal" (click)="showSectorModal=false" role="dialog">
+  <div class="modal modal-xl" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2>{{ editingSector ? 'Modifier le secteur' : 'Nouveau secteur' }}</h2>
+        <div class="modal-sub">Définissez le secteur, ses 3 scopes et leurs formules</div>
+      </div>
+      <button class="modal-close" (click)="showSectorModal=false">✕</button>
+    </div>
+    <div class="fields-grid" style="margin-bottom:20px">
+      <div class="field">
+        <label>Nom du secteur</label>
+        <input type="text" [(ngModel)]="sectorForm.name" placeholder="ex: Aéronautique">
+      </div>
+      <div class="field">
+        <label>Icône (emoji)</label>
+        <input type="text" [(ngModel)]="sectorForm.icon" placeholder="ex: ✈️" style="font-size:20px">
+      </div>
+      <div class="field">
+        <label>Couleur de fond</label>
+        <select [(ngModel)]="sectorForm.color">
+          <option *ngFor="let c of colorOptions" [value]="c.value">{{ c.label }}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Unité (ex: appareil, véhicule)</label>
+        <input type="text" [(ngModel)]="sectorForm.unitLabel" placeholder="appareil">
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label>Description</label>
+        <textarea [(ngModel)]="sectorForm.desc" rows="2"
+                  placeholder="Description du secteur…"></textarea>
+      </div>
+    </div>
+    <div class="scope-tabs" style="margin-bottom:14px">
+      <button *ngFor="let sc of sectorForm.scopes; let i=index"
+              class="scope-tab"
+              [class.scope-tab--active]="sectorFormActiveScopeTab === i"
+              (click)="sectorFormActiveScopeTab = i">
+        <span class="scope-tab-dot" [ngClass]="'scope-tab-dot--' + (i+1)"></span>
+        Scope {{ i+1 }}
+      </button>
+    </div>
+    <div *ngFor="let sc of sectorForm.scopes; let si=index">
+      <div *ngIf="sectorFormActiveScopeTab === si">
+        <div class="fields-grid" style="margin-bottom:14px">
+          <div class="field" style="grid-column:1/-1">
+            <label>Formule de calcul</label>
+            <input type="text" [(ngModel)]="sc.formula"
+                   placeholder="ex: nb_appareils * heures_vol * conso_horaire_kg / 1000">
+            <span class="field-hint">
+              💡 Utilisez <code>nb_appareils</code> pour la quantité saisie par l'utilisateur
+            </span>
+          </div>
+          <div class="field">
+            <label>Unité résultat</label>
+            <input type="text" [(ngModel)]="sc.unit" placeholder="tCO₂e">
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label>Description</label>
+            <textarea [(ngModel)]="sc.desc" rows="2"></textarea>
+          </div>
+        </div>
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-3);margin-bottom:8px">
+          Variables du scope {{ si+1 }}
+        </div>
+        <div *ngFor="let v of sc.vars; let vi=index; trackBy: trackByIdx" class="var-edit-row">
+          <input type="text" [(ngModel)]="v.key"
+                 placeholder="nom_variable" style="font-family:monospace;font-weight:700">
+          <input type="text" [(ngModel)]="v.desc"
+                 placeholder="Description de la variable">
+          <button type="button" class="btn btn--danger btn--sm"
+                  (click)="removeVar(si, vi)">✕</button>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm"
+                style="margin-top:8px" (click)="addVar(si)">
+          + Ajouter une variable
+        </button>
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top:20px">
+      <button class="btn btn--ghost" (click)="showSectorModal=false">Annuler</button>
+      <button class="btn btn--primary" (click)="saveSector()">
+        {{ editingSector ? 'Enregistrer' : 'Créer le secteur' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Supprimer secteur -->
+<div class="modal-overlay" *ngIf="showDelSectorModal" (click)="showDelSectorModal=false" role="dialog">
+  <div class="modal modal--sm" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Supprimer ce secteur ?</h2>
+      <button class="modal-close" (click)="showDelSectorModal=false">✕</button>
+    </div>
+    <p style="color:var(--text-2);font-size:14px;margin-bottom:20px">
+      Supprimer le secteur <strong>{{ deletingSector?.name }}</strong>
+      et tous ses modèles ?<br>
+      <span style="color:var(--red-tx);font-size:13px">
+        Action irréversible — tous les calculs associés seront perdus.
+      </span>
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn--ghost" (click)="showDelSectorModal=false">Annuler</button>
+      <button class="btn btn--danger" (click)="confirmDeleteSector()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Équipement modal -->
+<div class="modal-overlay" *ngIf="showEquipmentModal" (click)="showEquipmentModal=false" role="dialog">
+  <div class="modal modal-xl" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2>{{ editingEquipment ? 'Modifier le modèle' : 'Ajouter un modèle' }}</h2>
+        <div class="modal-sub">Secteur : <strong>{{ currentSectorForEq?.name }}</strong></div>
+      </div>
+      <button class="modal-close" (click)="showEquipmentModal=false">✕</button>
+    </div>
+    <div class="data-disclaimer" style="margin-bottom:16px">
+      ℹ️ <strong>Rappel :</strong> Renseignez des valeurs de référence approximatives
+      issues de sources publiques (ADEME, constructeur, ICAO…).
+    </div>
+    <div class="fields-grid" style="margin-bottom:16px">
+      <div class="field">
+        <label>Nom du modèle</label>
+        <input type="text" [(ngModel)]="equipmentForm.name" placeholder="ex: Rafale F3-R">
+      </div>
+      <div class="field">
+        <label>Constructeur</label>
+        <input type="text" [(ngModel)]="equipmentForm.manufacturer"
+               placeholder="ex: Dassault Aviation">
+      </div>
+      <div class="field">
+        <label>Famille</label>
+        <input type="text" [(ngModel)]="equipmentForm.family"
+               placeholder="ex: Chasseur polyvalent">
+      </div>
+      <div class="field">
+        <label>Catégorie</label>
+        <input type="text" [(ngModel)]="equipmentForm.category"
+               placeholder="ex: Militaire, Commercial, Hôpital…">
+        <span class="field-hint">Regroupe les modèles par onglet dans le calculateur</span>
+      </div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-3)">
+          Caractéristiques affichées
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="addSpec()">
+          + Ajouter
+        </button>
+      </div>
+      <div *ngFor="let sp of equipmentForm.specs; let si=index; trackBy: trackByIdx"
+           class="spec-edit-row">
+        <input type="text" [(ngModel)]="sp.icon"
+               placeholder="🔧" style="width:48px;text-align:center;font-size:18px">
+        <input type="text" [(ngModel)]="sp.label" placeholder="Libellé">
+        <input type="text" [(ngModel)]="sp.value" placeholder="Valeur">
+        <button type="button" class="btn btn--danger btn--sm" (click)="removeSpec(si)">✕</button>
+      </div>
+      <div *ngIf="equipmentForm.specs.length === 0" class="vars-empty">
+        Aucune caractéristique — cliquez sur "+ Ajouter"
+      </div>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-3);margin-bottom:4px">
+        Valeurs par défaut des paramètres de calcul
+      </div>
+      <div *ngIf="equipmentForm.presetValues.length === 0" class="vars-empty">
+        Ce secteur n'a pas encore de variables définies.
+      </div>
+      <div class="preset-edit-grid">
+        <div *ngFor="let pv of equipmentForm.presetValues; let i=index"
+             class="preset-edit-field"
+             [class.preset-edit-field--warn]="isOutOfRange(pv.key, pv.value)">
+          <div class="preset-edit-field__header">
+            <code class="preset-edit-field__key">{{ pv.key }}</code>
+            <span *ngIf="isOutOfRange(pv.key, pv.value)" class="preset-warn-tag">
+              ⚠️ Hors plage
+            </span>
+          </div>
+          <input type="number" [(ngModel)]="pv.value"
+                 [ngModelOptions]="{standalone: true}" step="any" class="param-input">
+          <div class="param-range" *ngIf="getRange(pv.key) as r">
+            <span class="param-range__min">{{ r.min }}</span>
+            <div class="param-range__bar">
+              <div class="param-range__fill"
+                   [style.width.%]="pv.value >= r.min && pv.value <= r.max
+                     ? ((pv.value - r.min) / (r.max - r.min)) * 100
+                     : pv.value < r.min ? 0 : 100">
+              </div>
+            </div>
+            <span class="param-range__max">{{ r.max }}</span>
+          </div>
+          <div class="preset-edit-field__hint">{{ pv.description }}</div>
+          <div class="preset-edit-field__range" *ngIf="getRange(pv.key) as r">
+            📊 {{ r.hint }}
+          </div>
+          <div class="preset-edit-field__warn-msg" *ngIf="isOutOfRange(pv.key, pv.value)">
+            ⚠️ Valeur hors plage opérationnelle typique
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top:20px">
+      <button type="button" class="btn btn--ghost" (click)="showEquipmentModal=false">
+        Annuler
+      </button>
+      <button type="button" class="btn btn--primary" (click)="saveEquipment()">
+        {{ editingEquipment ? 'Enregistrer les modifications' : 'Créer le modèle' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Supprimer équipement -->
+<div class="modal-overlay" *ngIf="showDelEquipmentModal"
+     (click)="showDelEquipmentModal=false" role="dialog">
+  <div class="modal modal--sm" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Supprimer ce modèle ?</h2>
+      <button class="modal-close" (click)="showDelEquipmentModal=false">✕</button>
+    </div>
+    <p style="color:var(--text-2);font-size:14px;margin-bottom:20px">
+      Supprimer <strong>{{ deletingEquipment?.name }}</strong>
+      du secteur {{ currentSectorForEq?.name }} ?
+      <br><span style="color:var(--red-tx);font-size:13px">Irréversible.</span>
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn--ghost" (click)="showDelEquipmentModal=false">Annuler</button>
+      <button class="btn btn--danger" (click)="confirmDeleteEquipment()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Calculateur admin -->
+<div class="modal-overlay" *ngIf="showCalculator" (click)="closeCalculator()" role="dialog">
+  <div class="modal modal-xl" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2>🧮 Calculateur — {{ calcSector?.name }}</h2>
+        <div class="modal-sub">
+          Test administrateur · Empreinte carbone par {{ calcSector?.unitLabel }}
+        </div>
+      </div>
+      <button class="modal-close" (click)="closeCalculator()">✕</button>
+    </div>
+    <div class="results-disclaimer" style="margin-bottom:14px">
+      <div class="results-disclaimer__icon">⚠️</div>
+      <div>
+        <strong>Test administrateur — valeurs indicatives.</strong>
+        Les résultats sont des approximations pédagogiques (ADEME 2024, CORSIA OACI).
+      </div>
+    </div>
+    <div class="calc-step">
+      <div class="calc-step__label">
+        <span class="calc-step__num" [class.calc-step__num--ok]="calcEquipment">
+          {{ calcEquipment ? '✓' : '1' }}
+        </span>
+        Modèle
+      </div>
+      <div class="admin-eq-grid-sm" *ngIf="calcSector && calcSector.equipments.length > 0">
+        <div class="admin-eq-sm-card"
+             *ngFor="let eq of calcSector.equipments"
+             [class.admin-eq-sm-card--selected]="calcEquipment?.id === eq.id"
+             (click)="onCalcEquipmentSelect(eq)">
+          <div class="admin-eq-sm-card__name">{{ eq.name }}</div>
+          <div class="admin-eq-sm-card__meta">{{ eq.manufacturer }} · {{ eq.category }}</div>
+          <div *ngIf="eq.specs" style="margin-top:8px">
+            <div *ngFor="let sp of eq.specs.slice(0,4)"
+                 style="display:flex;justify-content:space-between;font-size:11px;
+                        padding:2px 0;border-bottom:1px solid var(--border)">
+              <span style="color:var(--text-3)">{{ sp.icon }} {{ sp.label }}</span>
+              <span style="font-weight:600;color:var(--text)">{{ sp.value }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="empty-state" *ngIf="calcSector && calcSector.equipments.length === 0">
+        <div class="empty-state__icon">📭</div>
+        <div class="empty-state__title">Aucun modèle — ajoutez-en depuis les secteurs</div>
+      </div>
+    </div>
+    <div class="calc-step" *ngIf="calcEquipment">
+      <div class="calc-step__label">
+        <span class="calc-step__num">2</span>
+        Quantité &amp; Scopes
+      </div>
+      <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-bottom:16px">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-3);margin-bottom:6px">
+            NOMBRE D'UNITÉS
+          </div>
+          <div class="qty-row">
+            <button class="qty-btn"
+                    (click)="calcQuantity = calcQuantity > 1 ? calcQuantity - 1 : 1">−</button>
+            <div class="qty-display" style="min-width:70px;font-size:20px">
+              {{ calcQuantity }}
+            </div>
+            <button class="qty-btn" (click)="calcQuantity = calcQuantity + 1">+</button>
+          </div>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <div style="font-size:12px;font-weight:700;color:var(--text-3);margin-bottom:6px">
+            SCOPES À CALCULER
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <label class="scope-check scope-check--compact"
+                   *ngFor="let sc of calcSector?.scopes; let i=index"
+                   [class.scope-check--active]="isScopeSelected(i)">
+              <input type="checkbox" [checked]="isScopeSelected(i)"
+                     (change)="toggleScopeSelection(i)">
+              <div class="scope-check__dot" [ngClass]="'scope-check__dot--' + (i+1)"></div>
+              <div>
+                <div style="font-size:12px;font-weight:700">{{ sc.label }}</div>
+                <div style="font-size:10px;color:var(--text-3)">{{ sc.title | slice:0:30 }}</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="calc-step" *ngIf="calcEquipment && anyScopeSelected()">
+      <div class="calc-step__label">
+        <span class="calc-step__num">3</span>
+        Paramètres
+        <span class="unit-tag">pré-remplis — modifiables</span>
+      </div>
+      <div class="params-grid">
+        <div class="param-field" *ngFor="let v of getCalcVariables()"
+             [class.param-field--warning]="isOutOfRange(v.key, calcInputs[v.key])">
+          <div class="param-field__header">
+            <label class="param-field__key"><code>{{ v.key }}</code></label>
+            <span class="param-field__warn"
+                  *ngIf="isOutOfRange(v.key, calcInputs[v.key])">⚠️ Hors plage</span>
+          </div>
+          <input type="number" step="any" class="param-input"
+                 [(ngModel)]="calcInputs[v.key]" [ngModelOptions]="{standalone: true}">
+          <div class="param-range" *ngIf="getRange(v.key) as r">
+            <span class="param-range__min">{{ r.min }}</span>
+            <div class="param-range__bar">
+              <div class="param-range__fill"
+                   [style.width.%]="calcInputs[v.key] >= r.min && calcInputs[v.key] <= r.max
+                     ? ((calcInputs[v.key] - r.min) / (r.max - r.min)) * 100
+                     : calcInputs[v.key] < r.min ? 0 : 100">
+              </div>
+            </div>
+            <span class="param-range__max">{{ r.max }}</span>
+          </div>
+          <div class="param-field__hint">{{ v.description || v.desc }}</div>
+          <div class="param-field__range-hint" *ngIf="getRange(v.key) as r">
+            📊 {{ r.hint }}
+          </div>
+        </div>
+      </div>
+      <button class="btn btn--primary btn--lg"
+              style="margin-top:16px;width:100%" (click)="calculateAll()">
+        🧮 Calculer l'empreinte pour {{ calcQuantity }} {{ calcSector?.unitLabel }}(s)
+      </button>
+    </div>
+    <div class="calc-step" *ngIf="calcResults">
+      <div class="calc-step__label">
+        <span class="calc-step__num calc-step__num--ok">✓</span>
+        Résultats — {{ calcQuantity }} {{ calcSector?.unitLabel }}(s)
+        · {{ calcEquipment?.name }}
+      </div>
+      <div class="results-scopes" style="margin-bottom:16px">
+        <div class="scope-result scope-result--1" *ngIf="isScopeSelected(0)">
+          <div class="scope-result__header">
+            <div class="scope-result__dot"></div>
+            <div>
+              <div class="scope-result__label">Scope 1</div>
+              <div class="scope-result__title">{{ calcScope1Title }}</div>
+            </div>
+          </div>
+          <div class="scope-result__value">{{ calcResults.scope1 | number:'1.2-2' }}</div>
+          <div class="scope-result__unit">tCO₂e</div>
+        </div>
+        <div class="scope-result scope-result--2" *ngIf="isScopeSelected(1)">
+          <div class="scope-result__header">
+            <div class="scope-result__dot"></div>
+            <div>
+              <div class="scope-result__label">Scope 2</div>
+              <div class="scope-result__title">{{ calcScope2Title }}</div>
+            </div>
+          </div>
+          <div class="scope-result__value">{{ calcResults.scope2 | number:'1.2-2' }}</div>
+          <div class="scope-result__unit">tCO₂e</div>
+        </div>
+        <div class="scope-result scope-result--3" *ngIf="isScopeSelected(2)">
+          <div class="scope-result__header">
+            <div class="scope-result__dot"></div>
+            <div>
+              <div class="scope-result__label">Scope 3</div>
+              <div class="scope-result__title">{{ calcScope3Title }}</div>
+            </div>
+          </div>
+          <div class="scope-result__value">{{ calcResults.scope3 | number:'1.2-2' }}</div>
+          <div class="scope-result__unit">tCO₂e</div>
+        </div>
+        <div class="scope-result"
+             style="background:var(--brand-pale);border:2px solid var(--brand)">
+          <div class="scope-result__header">
+            <div class="scope-result__dot" style="background:var(--brand)"></div>
+            <div>
+              <div class="scope-result__label" style="color:var(--brand)">TOTAL</div>
+              <div class="scope-result__title">Somme des scopes sélectionnés</div>
+            </div>
+          </div>
+          <div class="scope-result__value" style="color:var(--brand)">
+            {{ calcResults.total | number:'1.2-2' }}
+          </div>
+          <div class="scope-result__unit" style="color:var(--brand-dk)">tCO₂e</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn--ghost" (click)="closeCalculator()">Fermer</button>
+    </div>
+  </div>
+</div>
